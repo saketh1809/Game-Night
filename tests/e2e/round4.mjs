@@ -1,0 +1,40 @@
+import { chromium } from 'playwright'
+const B='http://localhost:8000', O='shots/'
+const b = await chromium.launch({ args: ['--no-sandbox'] })
+const errs=[]
+const mk = async (vp={width:1440,height:900}) => { const c = await b.newContext({viewport:vp}); await c.addInitScript(()=>{ if(!localStorage.getItem('gn-settings')) localStorage.setItem('gn-settings', JSON.stringify({state:{displayName:'Saketh',sound:false},version:1})) }); const p = await c.newPage(); p.on('pageerror',e=>errs.push(e.message)); return {c,p} }
+const step = async (l,f)=>{ try{ await f(); console.log('OK  ',l)}catch(e){console.log('FAIL',l,e.message.split('\n')[0])} }
+const {c,p} = await mk()
+await step('home', async()=>{ await p.goto(B+'/'); await p.waitForTimeout(1500); await p.screenshot({path:O+'home.png'}) })
+await step('taboo quick', async()=>{ await p.goto(B+'/play/taboo/quick'); await p.locator('.tb-card-word').waitFor(); await p.waitForTimeout(700); await p.screenshot({path:O+'taboo-quick.png'}) })
+await step('taboo party', async()=>{ await p.goto(B+'/play/taboo/party'); await p.getByRole('button',{name:'Start game'}).click(); await p.getByRole('button',{name:/Start .*turn/}).click(); await p.waitForTimeout(800); await p.screenshot({path:O+'taboo-party.png'}) })
+await step('settings taboo category', async()=>{ await p.goto(B+'/play/taboo'); await p.waitForTimeout(800); await p.getByRole('button',{name:'Settings'}).click(); await p.getByRole('dialog').waitFor(); await p.getByRole('dialog').getByText('Gameplay',{exact:true}).click(); await p.waitForTimeout(500); await p.screenshot({path:O+'settings-taboo.png'}); await p.keyboard.press('Escape') })
+await step('reconnect banner', async()=>{ await p.goto(B+'/play/rummy'); await p.waitForTimeout(1000); await c.setOffline(true); await p.evaluate(()=>window.dispatchEvent(new Event('offline'))); await p.locator('.reconnect-banner').waitFor({timeout:15000}); await p.waitForTimeout(500); await p.screenshot({path:O+'reconnecting.png'}); await c.setOffline(false); await p.locator('.reconnect-banner').waitFor({state:'detached',timeout:20000}) })
+await step('sudoku lobby record', async()=>{ await p.goto(B+'/play/sudoku'); await p.waitForTimeout(1200); await p.screenshot({path:O+'sudoku-lobby.png', fullPage:true}) })
+await step('rummy lobby record', async()=>{ await p.goto(B+'/play/rummy'); await p.waitForTimeout(1200); await p.screenshot({path:O+'rummy-lobby.png', fullPage:true}) })
+await step('auth register/reload/logout', async()=>{
+  await p.goto(B+'/'); await p.waitForTimeout(800)
+  await p.getByRole('button',{name:'Profile',exact:true}).click(); await p.getByRole('dialog').waitFor()
+  await p.getByRole('button',{name:'Avatar 13'}).click()
+  await p.screenshot({path:O+'profile.png'})
+  const reg = p.getByRole('radio',{name:/Create account|Register|Sign up/}); if (await reg.count()) await reg.first().click()
+  const u='u'+Date.now().toString(36)
+  await p.getByLabel(/Username/i).fill(u); await p.getByLabel(/Password/i).fill('secret123')
+  await p.getByRole('button',{name:/Create account|Register|Sign up/}).last().click()
+  await p.getByText('Signed in as').waitFor()
+  const tok = await p.evaluate(()=>localStorage.getItem('gn-token')); if(!tok) throw new Error('no token')
+  await p.reload(); await p.waitForTimeout(1200)
+  const me = await p.evaluate(async()=> (await fetch('/api/session',{method:'POST',headers:{Authorization:'Bearer '+localStorage.getItem('gn-token')}})).json())
+  if (me.user?.username !== u) throw new Error('not signed in after reload '+JSON.stringify(me).slice(0,160))
+  await p.getByRole('button',{name:'Profile',exact:true}).click(); await p.getByText('Signed in as').waitFor()
+  await p.getByRole('button',{name:'Sign out'}).click(); await p.waitForTimeout(800)
+  if (await p.evaluate(()=>localStorage.getItem('gn-token'))) throw new Error('token kept')
+})
+await step('guest joins with code', async()=>{
+  await p.goto(B+'/play/rummy'); await p.waitForTimeout(800)
+  await p.getByRole('radio',{name:/Play with Friends/}).first().click()
+  await p.getByRole('button',{name:/Create private room/}).click(); await p.waitForURL(/\/room\//)
+  const g = await mk({width:390,height:844}); await g.p.goto(p.url()); await g.p.getByRole('button',{name:'Join'}).click(); await g.p.waitForTimeout(1200)
+  await p.waitForTimeout(800); await p.screenshot({path:O+'room-lobby.png'}); await g.c.close()
+})
+console.log(errs.length? errs.join('\n'):'no page errors'); await b.close()

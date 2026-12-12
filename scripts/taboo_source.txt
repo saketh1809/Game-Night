@@ -1,0 +1,251 @@
+# Original word list for the Taboo-style game. Format: Word | forbidden1, forbidden2, ...
+[general|General Knowledge]
+Volcano | lava, eruption, mountain, magma, ash
+Pyramid | Egypt, triangle, pharaoh, tomb, desert
+Calendar | date, month, year, day, schedule
+Passport | travel, country, border, visa, document
+Rainbow | colors, rain, sky, arc, sun
+Election | vote, candidate, government, ballot, president
+Library | books, read, borrow, quiet, shelf
+Telescope | stars, space, lens, look, astronomy
+Compass | north, direction, needle, map, navigate
+Dinosaur | extinct, fossil, reptile, Jurassic, T-Rex
+Oxygen | breathe, air, gas, lungs, element
+Museum | art, history, exhibit, gallery, display
+Alphabet | letters, ABC, words, language, write
+Gravity | fall, Newton, apple, force, weight
+Democracy | vote, people, government, freedom, election
+Earthquake | shake, ground, tremor, Richter, disaster
+Continent | Africa, Asia, Europe, land, world
+Thermometer | temperature, fever, degrees, hot, cold
+Olympics | games, medal, athletes, gold, sports
+Microscope | small, lens, cells, biology, zoom
+Lighthouse | ship, light, coast, sea, tower
+Vaccine | injection, disease, doctor, immune, shot
+Constitution | law, rights, country, document, government
+Eclipse | sun, moon, shadow, dark, solar
+[movies|Movies]
+Popcorn | cinema, butter, snack, corn, theater
+Sequel | second, movie, part two, follow, continue
+Villain | bad, hero, evil, enemy, guy
+Trailer | preview, movie, clip, coming, advert
+Director | film, camera, action, cut, boss
+Oscar | award, statue, Academy, gold, winner
+Cartoon | animated, drawing, kids, Disney, funny
+Superhero | cape, powers, save, comic, villain
+Subtitles | words, translate, bottom, read, language
+Horror | scary, ghost, fear, scream, blood
+Stuntman | danger, double, actor, fall, action
+Soundtrack | music, songs, film, score, album
+Red carpet | celebrity, premiere, walk, stars, fashion
+Blockbuster | hit, summer, money, popular, big
+Plot twist | surprise, story, unexpected, ending, turn
+Documentary | real, facts, film, nature, true
+Comedy | funny, laugh, joke, humor, comedian
+Clapperboard | scene, take, film, snap, action
+Cinema | movie, theater, screen, tickets, seats
+Remake | again, old, new version, copy, movie
+Close-up | camera, face, near, shot, zoom
+Script | lines, actor, writer, dialogue, scene
+Animation | cartoon, drawn, frames, Pixar, move
+Box office | tickets, money, sales, hit, earnings
+[sports|Sports]
+Goalkeeper | football, gloves, save, net, soccer
+Marathon | run, race, miles, long, finish
+Referee | whistle, rules, foul, match, card
+Trophy | win, cup, award, champion, gold
+Cricket | bat, wicket, bowler, run, India
+Tennis | racket, court, ball, Wimbledon, net
+Swimming | pool, water, stroke, lap, dive
+Boxing | punch, gloves, ring, fight, knockout
+Cycling | bike, pedal, wheels, race, helmet
+Basketball | hoop, dribble, NBA, court, dunk
+Chess | king, queen, board, checkmate, pawn
+Skateboard | wheels, ramp, trick, deck, board
+Penalty | kick, foul, goal, shot, referee
+Stadium | crowd, seats, match, arena, fans
+Medal | gold, silver, bronze, win, Olympics
+Badminton | shuttlecock, racket, net, birdie, court
+Surfing | wave, board, ocean, beach, ride
+Coach | team, train, trainer, manager, players
+Hat trick | three, goals, score, cricket, wickets
+Yoga | stretch, pose, mat, meditation, breathe
+Archery | bow, arrow, target, aim, bullseye
+Wrestling | fight, mat, pin, ring, grapple
+Skiing | snow, slope, mountain, poles, winter
+Half-time | break, match, interval, middle, rest
+[food|Food]
+Pizza | cheese, slice, Italian, dough, toppings
+Chocolate | sweet, cocoa, candy, brown, bar
+Biryani | rice, spicy, Hyderabad, chicken, layers
+Sandwich | bread, filling, lunch, slice, toast
+Pancake | flat, breakfast, syrup, batter, flip
+Samosa | fried, potato, triangle, snack, chutney
+Ice cream | cold, cone, scoop, dessert, vanilla
+Noodles | Chinese, long, ramen, pasta, slurp
+Popsicle | ice, stick, cold, summer, lick
+Honey | bees, sweet, sticky, golden, jar
+Mango | fruit, yellow, summer, king, juicy
+Burger | bun, patty, beef, fast food, cheese
+Coffee | caffeine, cup, beans, morning, espresso
+Salad | lettuce, vegetables, healthy, bowl, dressing
+Dosa | crispy, South Indian, batter, chutney, sambar
+Cupcake | muffin, frosting, small, cake, sweet
+Spaghetti | pasta, Italian, noodles, meatballs, sauce
+Lemonade | lemon, sour, drink, sugar, summer
+Paneer | cheese, Indian, tikka, cottage, curry
+Omelette | eggs, breakfast, fry, cheese, pan
+Sushi | Japanese, rice, fish, roll, raw
+Barbecue | grill, smoke, meat, outdoor, charcoal
+Pickle | sour, cucumber, jar, vinegar, achar
+Waffle | breakfast, grid, syrup, batter, Belgian
+[technology|Technology]
+Smartphone | mobile, call, apps, touchscreen, iPhone
+Password | login, secret, account, security, type
+Wi-Fi | internet, wireless, network, router, signal
+Robot | machine, metal, artificial, android, automatic
+Keyboard | type, keys, computer, letters, mouse
+Battery | charge, power, energy, phone, dead
+Selfie | photo, camera, yourself, front, pose
+Drone | fly, camera, remote, sky, propeller
+Emoji | smiley, face, text, icon, message
+Bluetooth | wireless, connect, headphones, pair, signal
+Hashtag | Twitter, symbol, trend, pound, tag
+Printer | paper, ink, copy, page, print
+Charger | cable, battery, plug, power, phone
+Algorithm | steps, code, computer, process, rules
+Cloud | storage, online, sky, server, upload
+Virus | computer, infect, sick, antivirus, malware
+Headphones | music, ears, listen, sound, earbuds
+Screenshot | capture, screen, picture, image, save
+Satellite | orbit, space, signal, GPS, dish
+Laptop | computer, portable, screen, keyboard, notebook
+Website | internet, page, online, browser, link
+Podcast | listen, episode, audio, show, host
+Video call | Zoom, camera, meeting, online, face
+Spreadsheet | Excel, cells, rows, columns, data
+[animals|Animals]
+Elephant | trunk, big, tusks, grey, Africa
+Giraffe | long, neck, tall, spots, Africa
+Penguin | bird, ice, Antarctica, waddle, black and white
+Kangaroo | jump, Australia, pouch, hop, joey
+Octopus | eight, arms, sea, ink, tentacles
+Peacock | feathers, bird, dance, colorful, tail
+Tiger | stripes, big cat, orange, jungle, roar
+Camel | desert, hump, ride, water, sand
+Dolphin | sea, smart, mammal, swim, fins
+Butterfly | wings, colorful, caterpillar, fly, insect
+Owl | night, bird, wise, hoot, eyes
+Snail | slow, shell, slimy, garden, crawl
+Bat | night, fly, cave, vampire, wings
+Zebra | stripes, horse, black and white, Africa, crossing
+Parrot | bird, talk, colorful, green, repeat
+Squirrel | nuts, tree, tail, bushy, climb
+Crocodile | river, teeth, reptile, snap, swamp
+Spider | web, eight legs, insect, bite, crawl
+Panda | bamboo, China, black and white, bear, cute
+Frog | jump, green, pond, croak, tadpole
+Shark | fins, teeth, ocean, Jaws, fish
+Bee | honey, sting, buzz, hive, flower
+Horse | ride, gallop, saddle, mane, pony
+Turtle | shell, slow, sea, reptile, tortoise
+[places|Places]
+Airport | plane, flight, travel, terminal, runway
+Beach | sand, sea, waves, sun, holiday
+Hospital | doctor, sick, nurse, patient, medicine
+Desert | sand, hot, dry, camel, Sahara
+Jungle | trees, forest, wild, animals, rain
+Paris | France, Eiffel, city, love, capital
+Zoo | animals, cage, visit, lions, keeper
+Mountain | high, climb, peak, snow, hill
+Bakery | bread, cakes, baker, oven, fresh
+Island | water, surrounded, sea, land, beach
+Taj Mahal | Agra, India, white, love, monument
+Supermarket | shop, groceries, trolley, buy, aisle
+Playground | kids, swings, slide, park, play
+Space station | orbit, astronauts, NASA, float, ISS
+Train station | platform, tracks, ticket, railway, wait
+Classroom | school, teacher, students, desk, lesson
+Waterfall | water, fall, river, cliff, Niagara
+Castle | king, fort, tower, medieval, palace
+Cave | dark, rock, underground, bats, hole
+Gym | exercise, weights, workout, fitness, treadmill
+Farm | animals, crops, farmer, barn, tractor
+Restaurant | food, eat, menu, waiter, dinner
+Venice | Italy, canals, boats, gondola, water
+Market | buy, sell, stalls, shop, vegetables
+[objects|Everyday Objects]
+Umbrella | rain, wet, open, handle, shade
+Toothbrush | teeth, brush, paste, morning, clean
+Mirror | reflection, look, glass, face, see
+Scissors | cut, paper, blades, sharp, snip
+Pillow | sleep, bed, head, soft, cushion
+Clock | time, hands, tick, hours, wall
+Wallet | money, cards, pocket, cash, purse
+Candle | wax, light, flame, birthday, wick
+Spoon | eat, soup, fork, cutlery, stir
+Ladder | climb, steps, up, rungs, high
+Backpack | bag, school, carry, straps, shoulders
+Key | lock, door, open, keychain, house
+Broom | sweep, floor, clean, witch, dust
+Sunglasses | eyes, sun, dark, shades, glasses
+Bucket | water, pail, handle, carry, mop
+Pencil | write, lead, eraser, draw, sharpen
+Towel | dry, bath, shower, wet, cloth
+Remote control | TV, buttons, channel, change, couch
+Doorbell | ring, door, visitor, button, ding-dong
+Hammer | nail, hit, tool, bang, wood
+Fridge | cold, food, kitchen, freezer, cool
+Lamp | light, bulb, switch, desk, bright
+Shoelace | tie, shoe, knot, string, loop
+Calculator | numbers, math, add, buttons, sum
+[entertainment|Entertainment]
+Concert | music, band, stage, live, tickets
+Magician | tricks, rabbit, hat, wand, illusion
+Karaoke | sing, microphone, song, lyrics, bar
+Circus | clown, tent, acrobat, juggle, lion
+Video game | play, console, controller, level, gamer
+Puzzle | pieces, solve, jigsaw, crossword, fit
+Theme park | rides, roller coaster, fun, tickets, Disney
+Dance | move, music, steps, party, ballet
+Comedian | jokes, funny, stand-up, laugh, stage
+Board game | dice, pieces, play, family, Monopoly
+Fireworks | sky, bang, Diwali, light, celebration
+Guitar | strings, instrument, play, rock, strum
+Puppet | strings, hand, show, doll, Muppets
+Talent show | judges, contest, perform, audience, stage
+Reality TV | show, real, contestants, Big Brother, drama
+Festival | celebrate, music, crowd, event, party
+Orchestra | music, conductor, violin, symphony, musicians
+Selfie stick | phone, pole, photo, extend, tourist
+Escape room | locked, puzzles, clues, team, minutes
+Bollywood | Hindi, films, India, dance, songs
+Card trick | magic, deck, pick, reveal, magician
+Quiz show | questions, answer, host, prize, buzzer
+Rollercoaster | ride, loop, fast, scream, theme park
+Streaming | Netflix, watch, online, series, binge
+[random|Random]
+Birthday | cake, candles, party, age, presents
+Homework | school, teacher, assignment, study, due
+Snowman | snow, carrot, winter, build, cold
+Treasure | gold, chest, pirate, map, buried
+Alarm | wake, ring, morning, clock, loud
+Ghost | spirit, boo, haunted, scary, white
+Wedding | marriage, bride, groom, ring, ceremony
+Traffic jam | cars, stuck, road, slow, horn
+Hiccup | breath, sound, water, stop, hic
+Monday | week, day, start, work, Tuesday
+Sneeze | nose, achoo, cold, bless you, tissue
+Pirate | ship, treasure, parrot, eye patch, sea
+Holiday | vacation, travel, break, trip, leave
+Shadow | dark, sun, light, follow, behind
+Nightmare | dream, scary, sleep, night, bad
+Rocket | space, launch, fly, astronaut, NASA
+Moustache | hair, lip, face, beard, shave
+Tickle | laugh, fingers, giggle, feet, touch
+Secret | hidden, tell, whisper, private, keep
+Applause | clap, hands, audience, cheer, praise
+Gossip | rumor, talk, whisper, news, secret
+Queue | line, wait, turn, stand, row
+Lottery | ticket, win, numbers, jackpot, luck
+Jet lag | tired, flight, time zone, travel, sleep

@@ -1,0 +1,44 @@
+# Render Blueprint: New > Blueprint, pick this repo. Creates the app, Postgres and Key Value (Redis).
+# The Docker image contains Flask, which serves the plain HTML/CSS/JS frontend, so the site, API and
+# Socket.IO share one origin (no CORS, first-party cookies).
+services:
+  - type: web
+    name: game-night
+    runtime: docker
+    plan: free                # free instances sleep after ~15 min idle; use starter+ for always-on games
+    dockerfilePath: ./Dockerfile
+    dockerContext: ./
+    healthCheckPath: /healthz
+    numInstances: 1           # live games are owned by ONE process; do not scale out (see README)
+    # Migrations run in the image CMD (`flask db upgrade`) because preDeployCommand
+    # is only available on paid plans. On a paid plan you may instead set:
+    # preDeployCommand: flask --app wsgi db upgrade
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: game-night-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: game-night-kv
+          property: connectionString
+      - key: TRUST_PROXY       # Render terminates TLS in front of the app
+        value: "1"
+      - key: GUNICORN_THREADS
+        value: "100"
+
+  - type: keyvalue
+    name: game-night-kv
+    plan: free                # free Key Value is in-memory only (no disk persistence)
+    maxmemoryPolicy: noeviction   # never silently evict live room snapshots
+    ipAllowList: []           # internal connections only
+
+databases:
+  - name: game-night-db
+    plan: free                # free Postgres expires after 30 days on Render; upgrade to keep data
+    databaseName: gameplatform

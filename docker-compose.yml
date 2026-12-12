@@ -1,0 +1,49 @@
+# Local full stack: `docker compose up --build` then open http://localhost:8000
+# The frontend is plain files: edit frontend/ and refresh (no build step).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gp
+      POSTGRES_PASSWORD: gp
+      POSTGRES_DB: gameplatform
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gp -d gameplatform"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql://gp:gp@db:5432/gameplatform
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-change-me-local-compose-secret-0123456789}
+      # Plain http on localhost, so the Secure cookie flag must be off here. Keep it on (default) behind HTTPS.
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-0}
+      TRUST_PROXY: "0"
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+
+volumes:
+  pgdata:
+  redisdata:
