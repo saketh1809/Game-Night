@@ -19,6 +19,7 @@ const SYM = { H: '♥', D: '♦', C: '♣', S: '♠' }
 const SUIT_NAME = { H: 'Hearts', D: 'Diamonds', C: 'Clubs', S: 'Spades' }
 const RANK_NAME = { A: 'Ace', K: 'King', Q: 'Queen', J: 'Jack' }
 const GROUP_LABEL = { pure_sequence: 'Pure Sequence', sequence: 'Impure Sequence', set: 'Valid Set', invalid: 'Invalid Group', pending: 'Checking…' }
+const GROUP_SHORT = { pure_sequence: 'Pure', sequence: 'Impure', set: 'Set', invalid: 'Invalid', pending: '…' }
 const GROUP_OK = (k) => k === 'pure_sequence' || k === 'sequence' || k === 'set'
 const GROUP_ICON = (k) => (GROUP_OK(k) ? '✓' : k === 'pending' ? '…' : '✕')
 /** Standard pip layouts [x%, y%]; pips in the lower half are drawn upside down. */
@@ -61,7 +62,7 @@ function avatarImg(index, size) {
 
 const st = {
   layout: { groups: [], loose: [] }, selected: [], drag: null, busy: false, feed: [], pending: 0, handKey: '',
-  dealAt: 0, justDragged: 0, newCardId: null, modal: null, resultClosed: null, banner: null, tick: null, resizeBound: false,
+  dealAt: 0, justDragged: 0, handH: 0, newCardId: null, modal: null, resultClosed: null, banner: null, tick: null, resizeBound: false,
 }
 
 function view() { return R().state?.game }
@@ -170,40 +171,87 @@ function startDrag(el, e) {
   window.addEventListener('pointercancel', onUp)
 }
 
-/** Card width and overlap so the whole hand fits the rack in one row (two rows for a long ungrouped block). */
+/**
+ * Hand layout. Each group (and the ungrouped cards) is a block of fanned cards; blocks sit side by side in
+ * lines that never wrap, so cards of different blocks can never land on top of each other.
+ * Landscape / wide screens: always ONE line with all 13-14 cards (the overlap grows as needed).
+ * Portrait phones: one line when the cards stay readable, otherwise two lines split between blocks
+ * (the ungrouped block may be split in two). Returns { w, ov, lines: [[block, ...], ...] } where a
+ * block is { gi } (group index) or { loose: [from, to] }.
+ */
+const BLOCK_PAD = 8 // horizontal padding inside a block (both sides)
+function blockWidth(n, w, ov) { return n > 0 ? w + (n - 1) * w * (1 - ov) + BLOCK_PAD : 76 }
+function lineWidth(sizes, w, ov, gap) { return sizes.reduce((t, n) => t + blockWidth(n, w, ov), 0) + gap * Math.max(0, sizes.length - 1) }
+function rackWidth() {
+  const el = document.querySelector('.rr-rack')
+  const wpx = el ? el.clientWidth - 8 : 0
+  return wpx > 120 ? wpx : Math.min(window.innerWidth, 1600) - (window.innerWidth <= 640 ? 28 : 60)
+}
+/** Height left for the hand once the table, status row and buttons are laid out (measured after each render). */
+function measureHandHeight() {
+  const lay = document.querySelector('.rr-table-layout'), rack = document.querySelector('.rr-rack')
+  if (!lay || !rack) return
+  const h = lay.clientHeight - (lay.scrollHeight - rack.offsetHeight)
+  if (h > 0 && Math.abs(h - (st.handH ?? 0)) > 6) { st.handH = h; invalidate() }
+}
 function fitHand(groups, nLoose) {
-  const avail = Math.min(window.innerWidth, 1600) - (window.innerWidth <= 640 ? 24 : 60) - 44
-  const h = window.innerHeight
-  const short = h < 520
-  const maxW = short ? Math.max(36, Math.min(54, h * (h < 430 ? 0.17 : 0.16))) : Math.max(46, Math.min(92, h * 0.098))
-  const OV = [0, 0.1, 0.2, 0.3, 0.38]
-  const needed = (w, ov, rows) => {
-    const step = w * (1 - ov) + 3
-    let total = 0
-    groups.forEach((g) => { total += (g.length - 1) * step + w + 26 })
-    const cols = rows === 2 ? Math.ceil(nLoose / 2) : nLoose
-    return total + (cols > 0 ? (cols - 1) * step + w : 96) + 26
-  }
-  const search = (rows) => {
-    let best = null
-    OV.forEach((ov) => {
-      for (let w = Math.floor(maxW); w >= 40; w -= 2) {
-        if (needed(w, ov, rows) <= avail) {
-          const score = w * (1 - ov * 0.55)
-          if (!best || score > best.score) best = { w, ov, score, rows }
+  const vw = window.innerWidth, vh = window.innerHeight
+  const portrait = vh > vw * 1.05
+  const avail = rackWidth()
+  const gap = vw < 700 ? 6 : 12
+  const short = vh < 520
+  const cap = portrait ? Math.max(44, Math.min(74, vh * 0.1, vw * 0.19)) : short ? Math.max(34, Math.min(62, vh * 0.17)) : Math.max(52, Math.min(96, vh * 0.105))
+  const minW = portrait ? (vh < 620 ? 34 : 38) : 30
+  // card width that lets `lines` rows of cards (plus lift space and label) fit the measured hand height
+  const chrome = short ? 27 : 38
+  const byHeight = (lines) => (portrait && st.handH ? ((st.handH - 8 - 6 * (lines - 1)) / lines - chrome) / 1.42 : Infinity)
+  let maxW = cap
+  const best = (sizes, maxOv) => {
+    let pick = null
+    for (let ov = 0; ov <= maxOv + 1e-9; ov += 0.02) {
+      for (let w = Math.floor(maxW); w >= minW; w -= 1) {
+        if (lineWidth(sizes, w, ov, gap) <= avail) {
+          const score = w * (1 - ov * 0.62)
+          if (!pick || score > pick.score) pick = { w, ov: Math.round(ov * 100) / 100, score }
           break
         }
       }
-    })
-    return best
+    }
+    return pick
   }
-  let best = search(1)
-  const portrait = h > window.innerWidth * 1.1
-  if (nLoose >= 6 && (!best || best.w < 54 || portrait)) {
-    const two = search(2)
-    if (two && (!best || (best.w < 54 ? two.w > best.w + 4 : two.w >= best.w * 1.2))) best = two
+  const blocks = [...groups.map((g, gi) => ({ gi, n: g.length })), ...(nLoose || !groups.length ? [{ loose: [0, nLoose], n: nLoose }] : [])]
+  maxW = Math.max(minW, Math.min(cap, byHeight(1)))
+  const one = best(blocks.map((b) => b.n), portrait ? 0.62 : 0.66)
+  const total = groups.reduce((t, g) => t + g.length, 0) + nLoose
+  if (!portrait || (one && one.w * (1 - one.ov) >= 26) || total < 8) {
+    return one ? { ...one, lines: [blocks] } : { w: minW, ov: 0.66, lines: [blocks] }
   }
-  return best ?? { w: 40, ov: 0.38, rows: nLoose >= 6 ? 2 : 1 }
+  // two lines: try every split between blocks, and inside the ungrouped block
+  maxW = Math.max(minW, Math.min(cap, byHeight(2)))
+  let pick = null
+  const tryLines = (l1, l2) => {
+    if (!l1.length || !l2.length) return
+    const ov = 0.5
+    const f1 = best(l1.map((b) => b.n), ov), f2 = best(l2.map((b) => b.n), ov)
+    if (!f1 || !f2) return
+    // both lines use the same card size so the hand looks tidy
+    const w = Math.min(f1.w, f2.w)
+    const o = Math.max(f1.ov, f2.ov)
+    const fits = lineWidth(l1.map((b) => b.n), w, o, gap) <= avail && lineWidth(l2.map((b) => b.n), w, o, gap) <= avail
+    const r = fits ? { w, ov: o } : f1.score < f2.score ? f1 : f2
+    const score = r.w * (1 - r.ov * 0.62)
+    if (!pick || score > pick.score + 0.01) pick = { w: r.w, ov: r.ov, score, lines: [l1, l2] }
+  }
+  for (let i = 1; i < blocks.length; i++) tryLines(blocks.slice(0, i), blocks.slice(i))
+  const li = blocks.findIndex((b) => b.loose)
+  if (li >= 0 && nLoose >= 2) {
+    for (let k = 1; k < nLoose; k++) {
+      const a = { loose: [0, k], n: k }, b = { loose: [k, nLoose], n: nLoose - k }
+      tryLines([...blocks.slice(0, li), a], [b, ...blocks.slice(li + 1)])
+    }
+  }
+  if (!pick || (one && one.score >= pick.score)) return one ? { ...one, lines: [blocks] } : pick
+  return pick
 }
 
 function seatStatus(p, v) {
@@ -344,11 +392,11 @@ function resultModal(v, y, room) {
 }
 
 export const RummyBoard = {
-  /** Round, deck and joker chips shown in the page header. */
+  /** Round and joker chips shown in the page header. */
   headerExtra(env) {
     const v = env?.game
     if (!v) return ''
-    return html`<span class="rr-head-chips"><span class="rr-hchip">Round <b>${v.roundNumber || 1}</b></span><span class="rr-hchip">Deck <b>${v.closedCount}</b></span><span class="rr-hchip hide-mobile">${v.jokerMode === 'closed' ? 'Closed' : 'Open'} joker</span></span>`
+    return html`<span class="rr-head-chips"><span class="rr-hchip">Round <b>${v.roundNumber || 1}</b></span><span class="rr-hchip hide-mobile">${v.jokerMode === 'closed' ? 'Closed' : 'Open'} joker</span></span>`
   },
   reset() { Object.assign(st, { layout: { groups: [], loose: [] }, selected: [], feed: [], handKey: '', pending: 0, modal: null, resultClosed: null, banner: null, newCardId: null }) },
   onEvent(e) {
@@ -422,6 +470,8 @@ export const RummyBoard = {
     const status = describeStatus(v, y)
     const left = turnLeft(v)
     const fit = fitHand(groups, loose.length)
+    const short = window.innerHeight < 520 && window.innerWidth > window.innerHeight
+    requestAnimationFrame(measureHandHeight)
     const dealing = Date.now() - st.dealAt < 1500
     const kinds = y ? groups.map((g) => kindOf(y, g)) : []
     const pure = kinds.filter((k) => k === 'pure_sequence').length
@@ -465,9 +515,9 @@ export const RummyBoard = {
             <div class="rr-piles">
               <div class="rr-pile-block">
                 <span class="rr-board-label">Closed Deck</span>
-                <button class="${cx('rr-closed-deck rr-pile-btn', canDraw && 'rr-can-act')}" data-click="rm.drawClosed" aria-label="Draw from closed deck, ${v.closedCount} cards">
+                <button class="${cx('rr-closed-deck rr-pile-btn', canDraw && 'rr-can-act')}" data-click="rm.drawClosed" aria-label="Draw from the closed deck">
                   <span class="rr-stack rr-s3"></span><span class="rr-stack rr-s2"></span><span class="rr-stack rr-s1"></span>
-                  <span class="rr-pcard rr-back rr-top"></span><span class="rr-pile-count">${v.closedCount}</span>
+                  <span class="rr-pcard rr-back rr-top"></span>
                 </button>
               </div>
               <div class="rr-pile-block">
@@ -482,10 +532,12 @@ export const RummyBoard = {
         </div></div>
 
         <section class="${cx('rr-player-zone', turn && 'rr-my-turn')}">
+          ${!(y && hand.length > 0) ? html`<div class="rr-pz-top">
           <div class="rr-status-pill rr-${status.kind}" role="status" aria-live="polite">
-            <span class="rr-sp-dot"></span><span class="rr-status-text">${status.text}</span>
+            <span class="rr-sp-dot"></span><span class="rr-status-text" title="${status.text}">${status.text}</span>
             ${left !== null ? html`<span class="${cx('rr-turn-timer', left <= 10 && 'rr-urgent')}"> · ${Math.ceil(left)}s</span>` : ''}
           </div>
+          </div>` : ''}
           <div class="rr-spectate-bar">👁 <b>Watching</b> this table.</div>
           ${y && hand.length === 0 && v.phase !== 'round_over' ? html`<div class="rr-spectate-bar" style="display:flex">You are out of this round (${y.status}). The next round starts when the host continues.</div>` : ''}
           ${y && hand.length > 0 ? html`
@@ -500,6 +552,11 @@ export const RummyBoard = {
               <span class="rr-hand-hint">${hint}</span>
             </div>
           </div>
+          <div class="rr-pz-top">
+          <div class="rr-status-pill rr-${status.kind}" role="status" aria-live="polite">
+            <span class="rr-sp-dot"></span><span class="rr-status-text" title="${status.text}">${status.text}</span>
+            ${left !== null ? html`<span class="${cx('rr-turn-timer', left <= 10 && 'rr-urgent')}"> · ${Math.ceil(left)}s</span>` : ''}
+          </div>
           <div class="rr-check-strip" aria-label="Hand validation summary">
             <span class="${cx('rr-chk rr-pure', pure > 0 && 'rr-on')}"><i></i>Pure seq <b>${pure}</b></span>
             <span class="${cx('rr-chk rr-seq', seqs >= 2 && 'rr-on')}"><i></i>Sequences <b>${seqs}</b></span>
@@ -509,22 +566,30 @@ export const RummyBoard = {
             <span class="rr-chk rr-pts" title="Points you would lose if the round ended now"><small>Points</small><b>${y.currentPoints ?? 0}</b></span>
             <span class="rr-rule-status rr-${ruleCls}">${ruleText}</span>
           </div>
-          <div class="${cx('rr-hand-container rr-rack', st.drag && 'rr-is-dragging')}" aria-label="Your hand" style="--cw:${fit.w}px;--ov:${fit.ov};touch-action:${st.drag ? 'none' : 'pan-x'}">
-            ${groups.map((g, gi) => {
+          </div>
+          <div class="${cx('rr-hand-container rr-rack', st.drag && 'rr-is-dragging', fit.lines.length > 1 && 'rr-two-lines')}" aria-label="Your hand" style="--cw:${fit.w}px;--ov:${fit.ov};touch-action:${st.drag ? 'none' : 'pan-x'}">
+            ${fit.lines.map((line, li) => html`<div class="rr-line" data-key="line-${li}">${line.map((blk) => {
+              if (blk.loose) {
+                const [from, to] = blk.loose
+                const ids = loose.slice(from, to)
+                const first = from === 0
+                return html`<div class="${cx('rr-loose', !loose.length && 'rr-empty')}" data-key="g-loose-${from}">
+                  <div class="rr-group-body rr-dz rr-loose-body" data-zone="-1">${ids.map(cardEl)}</div>
+                  <div class="${cx('rr-group-head', !first && 'rr-head-ghost')}"><span class="rr-badge rr-ungrouped">${short ? 'Loose' : 'Ungrouped'}<b>${loose.length}</b></span></div>
+                </div>`
+              }
+              const gi = blk.gi
+              const g = groups[gi]
               const k = kinds[gi]
               const canAdd = sel.length > 0 && sel.some((id) => !g.includes(id))
+              const narrow = g.length * fit.w * (1 - fit.ov) + fit.w * fit.ov < 112
               return html`<div class="${cx('rr-group', GROUP_OK(k) ? 'rr-kind-ok' : k === 'pending' ? 'rr-kind-pending' : 'rr-kind-bad', canAdd && arrange && 'rr-can-add')}" data-key="g-${g[0]}">
-                <div class="rr-group-head"><span class="rr-badge rr-${k}"><i>${GROUP_ICON(k)}</i>${GROUP_LABEL[k]}</span>
-                  ${arrange ? html`<button class="rr-g-add" type="button" title="Move selected cards into this group" data-click="rm.addTo" data-v="${gi}">+ Add</button>
-                  <button class="rr-g-x" type="button" title="Ungroup this group" aria-label="Ungroup this group" data-click="rm.dissolve" data-v="${gi}">×</button>` : ''}</div>
-                <div class="rr-group-body rr-dz" data-zone="${gi}" style="--cols:${g.length}">${g.map(cardEl)}</div>
+                <div class="rr-group-body rr-dz" data-zone="${gi}">${g.map(cardEl)}</div>
+                <div class="rr-group-head"><span class="rr-badge rr-${k}" title="${GROUP_LABEL[k]}"><i>${GROUP_ICON(k)}</i>${narrow || short ? GROUP_SHORT[k] : GROUP_LABEL[k]}</span></div>
+                ${arrange ? html`<button class="rr-g-add" type="button" title="Move selected cards into this group" data-click="rm.addTo" data-v="${gi}">+ Add</button>
+                <button class="rr-g-x" type="button" title="Ungroup this group" aria-label="Ungroup this group" data-click="rm.dissolve" data-v="${gi}">×</button>` : ''}
               </div>`
-            })}
-            <div class="${cx('rr-loose', !loose.length && 'rr-empty')}" data-key="g-loose">
-              <div class="rr-group-head"><span class="rr-badge rr-ungrouped">Ungrouped<b>${loose.length}</b></span></div>
-              <div class="rr-group-body rr-dz rr-loose-body" data-zone="-1" style="--cols:${fit.rows === 2 ? Math.ceil(loose.length / 2) : Math.max(1, loose.length)}">${loose.map(cardEl)}</div>
-            </div>
-            ${st.drag ? html`<div class="rr-loose rr-empty rr-new-zone" data-key="g-new"><div class="rr-group-head"><span class="rr-badge rr-pending">New group</span></div><div class="rr-group-body rr-dz" data-zone="new"></div></div>` : ''}
+            })}${li === fit.lines.length - 1 && st.drag && !loose.length ? html`<div class="rr-loose rr-empty" data-key="g-loose-drop"><div class="rr-group-body rr-dz rr-loose-body" data-zone="-1"></div><div class="rr-group-head"><span class="rr-badge rr-ungrouped">Ungroup</span></div></div>` : ''}${li === fit.lines.length - 1 && st.drag ? html`<div class="rr-loose rr-empty rr-new-zone" data-key="g-new"><div class="rr-group-body rr-dz" data-zone="new"></div><div class="rr-group-head"><span class="rr-badge rr-pending">New group</span></div></div>` : ''}</div>`)}
           </div>
           <div class="rr-action-bar">
             <div class="rr-ab-group" aria-label="Arrange">

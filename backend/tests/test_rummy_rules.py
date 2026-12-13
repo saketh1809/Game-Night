@@ -262,3 +262,47 @@ def test_turn_timer_applies_to_computer_games_and_can_be_turned_off():
     off._turn_sig = None
     off._sync_turn(0)
     assert off.deadline is None
+
+
+def test_deck_and_game_use_os_entropy_shuffle():
+    """Shuffles come from the OS CSPRNG (random.SystemRandom), not a seedable PRNG."""
+    import random as _random
+    from app.games.rummy.deck import Deck
+    from app.games.rummy.game_manager import Game
+    assert isinstance(Deck(1, 1).rng, _random.SystemRandom)
+    assert isinstance(Game('r').rng, _random.SystemRandom)
+
+
+def test_shuffle_is_uniform():
+    """Every card is equally likely to end up on top (chi-square, 53 cells, generous bound)."""
+    from app.games.rummy.deck import Deck
+    trials = 5300
+    counts = {}
+    for _ in range(trials):
+        d = Deck(1, 1)
+        top = d.cards[0]
+        key = (top.rank, top.suit)
+        counts[key] = counts.get(key, 0) + 1
+    assert len(counts) == 53
+    expected = trials / 53
+    chi2 = sum((c - expected) ** 2 / expected for c in counts.values())
+    assert chi2 < 110  # df=52; p < 1e-5 above ~105, so a fair shuffle essentially never fails
+
+
+@pytest.mark.parametrize('n', [2, 3, 4, 5, 6])
+def test_deal_follows_rules_for_every_table_size(n):
+    """13 cards each, one wild indicator, one open card, the rest in the closed deck, nothing lost or duplicated."""
+    g = game(n)
+    decks, jokers = C.decks_for(n)
+    total = 52 * decks + jokers
+    hands = [c for p in g.players for c in p.hand]
+    assert all(len(p.hand) == 13 for p in g.players)
+    every = hands + g.deck.cards + g.discard_pile + g.reserved
+    assert len(every) == total and len({c.id for c in every}) == total
+    assert len(g.discard_pile) == 1 and len(g.reserved) == 1
+    assert len(g.deck) == total - 13 * n - 2
+    # each physical card appears `decks` times, printed jokers `jokers` times
+    from collections import Counter
+    faces = Counter((c.rank, c.suit) for c in every)
+    assert faces[('JOKER', 'JOKER')] == jokers
+    assert all(v == decks for k, v in faces.items() if k != ('JOKER', 'JOKER'))

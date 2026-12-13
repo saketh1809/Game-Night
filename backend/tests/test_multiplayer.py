@@ -29,6 +29,8 @@ def test_create_join_ready_start(device):
     assert host.emit('start_game', {'code': code})['ok']
     st = guest.wait(lambda: guest.last('game_state_updated'))
     assert st['gameType'] == 'snakes' and st['status'] == 'playing'
+    assert st['code'] == code   # every state/event names its room, so old rooms can't overwrite the screen
+    assert all(e.get('code') == code for e in host.events('player_joined'))
 
 
 def test_turns_validated_and_dice_server_side(device):
@@ -47,6 +49,7 @@ def test_turns_validated_and_dice_server_side(device):
     assert ok['ok']
     rolled = waiter.wait(lambda: [e for e in waiter.events('game_event') if e['name'] == 'dice_rolled'])
     assert 1 <= rolled[0]['payload']['value'] <= 6
+    assert rolled[0]['code'] == code
 
 
 def test_duplicate_action_ids_are_ignored(device):

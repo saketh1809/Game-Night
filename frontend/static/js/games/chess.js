@@ -222,7 +222,7 @@ export const ChessBoard = {
       const diff = material(caps) - material(v.captured[color === 'w' ? 'b' : 'w'] ?? [])
       const ms = clockMs(v, e, color)
       const you = e.controlledSeats.includes(s.id) && e.controlledSeats.length === 1
-      return html`<div class="${cx('chess-player', pos, active && 'is-active')}" data-key="cp-${color}">
+      return html`<div class="${cx('chess-player', pos, active && 'is-active')}" data-key="cp-${color}-${pos}">
         <span class="rel">${avatar(s.avatar, 40, { ring: active })}${reactionBubble({ seatIds: [s.id] })}</span>
         <div class="cp-info"><div class="cp-name"><span class="cp-dot ${color === 'w' ? 'is-w' : 'is-b'}"></span>${s.name}${you ? ' (you)' : ''}${active && s.isBot && v.thinking ? html`<span class="cp-think">thinking<span class="dots"><i></i><i></i><i></i></span></span>` : ''}</div>
           <div class="cp-caps">${raw(caps.slice().sort((a, b) => VALUE[b.toLowerCase()] - VALUE[a.toLowerCase()]).map((p) => pieceSvg(p, 18)).join(''))}${diff > 0 ? html`<span class="cp-diff">+${diff}</span>` : ''}</div></div>
@@ -251,6 +251,7 @@ export const ChessBoard = {
           ${player(bottom, 'bottom')}
         </div>
         <aside class="chess-side">
+          <div class="chess-side-players">${player(top, 'side')}${player(bottom, 'side')}</div>
           <div class="chess-status">${status}</div>
           ${offerFrom ? html`<div class="draw-offer pop-in">${raw(icon('handshake', 18))}<span>${offerToMe ? `${offerFrom.name} offers a draw` : 'Draw offered'}</span>
             ${offerToMe ? html`${btn({ size: 'sm', variant: 'good', label: 'Accept', click: 'ch.act', v: 'accept_draw' })}${btn({ size: 'sm', variant: 'secondary', label: 'Decline', click: 'ch.act', v: 'decline_draw' })}` : ''}</div>` : ''}

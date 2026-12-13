@@ -206,7 +206,7 @@ class Room:
             if not e:
                 continue
             seat = next((s for s in m.seats if s in turn), m.seats[0] if m.seats else None)
-            out[m.uid] = {'gameType': self.game_type, 'version': self.version, 'status': self.status,
+            out[m.uid] = {'code': self.code, 'gameType': self.game_type, 'version': self.version, 'status': self.status,
                           'seatId': seat, 'controlledSeats': m.seats, 'turn': sorted(turn),
                           'results': self.results, 'serverNow': int(time.time() * 1000),
                           'game': e.view_for(seat)}
@@ -259,6 +259,9 @@ class RoomManager:
             self.sio.emit(event, data, to=m.sid)
 
     def broadcast(self, room, event, data):
+        # tag every room broadcast with its code so a client seated in several rooms can tell them apart
+        if isinstance(data, dict) and 'code' not in data:
+            data = {**data, 'code': room.code}
         self.sio.emit(event, data, to=room.code)
 
     def send_room(self, room):
@@ -290,7 +293,7 @@ class RoomManager:
         for ev in events:
             if ev.name == 'noop':
                 continue
-            payload = {'name': ev.name, 'payload': ev.payload, 'version': room.version}
+            payload = {'code': room.code, 'name': ev.name, 'payload': ev.payload, 'version': room.version}
             for m in room.members.values():
                 if not m.sid:
                     continue
@@ -311,7 +314,7 @@ class RoomManager:
         if e.finished and room.status == 'playing':
             room.status = 'finished'
             room.results = e.results()
-            self.broadcast(room, 'game_completed', {'results': room.results, 'version': room.version})
+            self.broadcast(room, 'game_completed', {'code': room.code, 'results': room.results, 'version': room.version})
             if self.recorder and not room.recorded:
                 room.recorded = True
                 try:

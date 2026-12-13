@@ -77,7 +77,7 @@ ${h('Rules for the clue giver')}
 ${h('Scoring')}
 <p><b>Correct</b> +1 · <b>Taboo</b> (a forbidden word was said) −1 · <b>Skip</b> 0 (or −1 if the skip penalty is on). Teams alternate; the clue giver rotates every turn.</p>
 ${h('Modes')}
-<p><b>Quick Words</b>: just tap the card (or press Space) for the next word — great for any party game. <b>Party Mode</b>: two teams pass one phone. <b>Online Teams</b>: everyone joins on their own device; only the clue giver and the other team (who watch for taboo words) can see the card. Talk in person or on any voice call.</p>`,
+<p><b>Quick Words</b>: press <b>Correct</b> (or Space) when your team guesses the word and <b>Pass</b> to skip it; both are counted. Turn on the timer for timed rounds of 30–120 seconds or any custom length. <b>Party Mode</b>: two teams pass one phone. <b>Online Teams</b>: everyone joins on their own device; only the clue giver and the other team (who watch for taboo words) can see the card. Talk in person or on any voice call.</p>`,
   },
   chess: {
     title: 'Chess',

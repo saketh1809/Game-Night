@@ -42,7 +42,7 @@ export const GAMES = [
     description: 'Describe the word without the forbidden ones. Quick word cards, party mode, or online teams.',
     players: '2–16 players', hue: '#ec4899', solo: true, multiplayer: true,
     modes: [
-      { id: 'quick', label: 'Quick Words', hint: 'Tap for the next word · offline' },
+      { id: 'quick', label: 'Quick Words', hint: 'Correct / Pass with a timer · offline' },
       { id: 'party', label: 'Party Mode', hint: 'Teams on one device · offline' },
       { id: 'online', label: 'Online Teams', hint: 'Every player on their own phone' },
     ],

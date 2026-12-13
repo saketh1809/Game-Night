@@ -11,7 +11,7 @@ export const GAME_THEMES = {
 export const defaultSettings = {
   sound: true, sfx: true, turnSound: true, volume: 0.7,
   vibration: true,
-  tabooCategory: 'all', theme: 'system', accent: null, boardColor: null, backgroundColor: null, animation: 'full',
+  tabooCategory: 'all', tabooQuickTimer: 60, theme: 'system', accent: null, boardColor: null, backgroundColor: null, animation: 'full',
   gameThemes: { rummy: 'Emerald', sudoku: 'Classic White', ludo: 'Classic', snakes: 'Classic Board', chess: 'Classic Wood' },
   cardBack: 'classic', tokenStyle: 'classic',
   showHints: true, mistakeHighlight: true, reactions: true, turnNotifications: true,

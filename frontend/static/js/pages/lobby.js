@@ -61,7 +61,7 @@ export const LobbyPage = {
       foot = html`${saveStarted(save) ? btn({ variant: 'secondary', size: 'lg', label: `Resume ${save.difficulty} · ${save.progress}%`, click: 'lobby.resume' }) : ''}
         ${btn({ size: 'lg', cls: 'start-btn', icon: 'play', label: 'New puzzle', click: 'lobby.offline' })}`
     } else if (game === 'taboo' && (mode === 'quick' || mode === 'party')) {
-      rules = html`<p class="muted lead">${mode === 'quick' ? 'One big card at a time. Tap it for the next word and use it for charades, Pictionary or describing games. Works offline.' : 'Two teams share this device. Hand the phone to the clue giver each turn; the other team watches for forbidden words. Works offline.'}</p>`
+      rules = html`<p class="muted lead">${mode === 'quick' ? 'One big card at a time. Tap Correct or Pass to score it and get the next word, with an optional timer (preset or custom length). Works offline.' : 'Two teams share this device. Hand the phone to the clue giver each turn; the other team watches for forbidden words. Works offline.'}</p>`
       foot = btn({ size: 'lg', cls: 'start-btn', icon: 'play', label: mode === 'quick' ? 'Start Quick Words' : 'Set up teams', click: 'lobby.offline' })
     }
     if (serverMode) {
